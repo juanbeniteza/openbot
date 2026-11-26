@@ -1,10 +1,6 @@
 import type { AgentEvent, AgentRuntimeSnapshot } from "@openbot/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import {
-  type LocalBotStatusAgents,
-  LocalBotStatusServer,
-  takeLocalBotStatusConfig,
-} from "./local-bot-status-server";
+import { type LocalBotStatusAgents, LocalBotStatusServer, takeLocalBotStatusConfig } from "./local-bot-status-server";
 
 function emptySnapshot(): AgentRuntimeSnapshot {
   return {
@@ -76,20 +72,22 @@ describe("LocalBotStatusServer", () => {
     expect(idle.mode).toBe("idle");
     expect(idle.activeAgentId).toBeNull();
     expect(idle.bots).toHaveLength(2);
-    expect(idle.bots[0].color).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(idle.bots[0].shape.length).toBeGreaterThan(0);
+    expect(idle.bots[0]?.color).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(idle.bots[0]?.shape.length).toBeGreaterThan(0);
 
     // Working
     snapshot = {
       ...emptySnapshot(),
       activeTurns: [{ agentId: "agent-chief", threadId: "t1", turnId: "turn-1" }],
-      work: [{ id: "w1", agentId: "agent-chief", turnId: "turn-1", status: "running", text: "Checking vault", error: null }],
+      work: [
+        { id: "w1", agentId: "agent-chief", turnId: "turn-1", status: "running", text: "Checking vault", error: null },
+      ],
     };
     const working = server.buildPayload();
     expect(working.mode).toBe("working");
     expect(working.activeAgentId).toBe("agent-chief");
-    expect(working.bots[0].status).toBe("working");
-    expect(working.bots[0].task).toBe("Checking vault");
+    expect(working.bots[0]?.status).toBe("working");
+    expect(working.bots[0]?.task).toBe("Checking vault");
 
     // Completed -> brief done state before returning to idle
     await server.start();
@@ -106,12 +104,12 @@ describe("LocalBotStatusServer", () => {
       }
       const done = server.buildPayload();
       expect(done.mode).toBe("done");
-      expect(done.bots[0].status).toBe("done");
+      expect(done.bots[0]?.status).toBe("done");
 
       now += 6_000;
       const backToIdle = server.buildPayload();
       expect(backToIdle.mode).toBe("idle");
-      expect(backToIdle.bots[0].status).toBe("idle");
+      expect(backToIdle.bots[0]?.status).toBe("idle");
     } finally {
       await server.stop();
     }

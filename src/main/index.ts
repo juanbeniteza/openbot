@@ -145,6 +145,7 @@ import {
   setAboveAppsXWayland,
   takeXWaylandRestartMarker,
 } from "./linux-wayland-output";
+import { LocalBotStatusServer, takeLocalBotStatusConfig } from "./local-bot-status-server";
 import { openLocalServerControl, takeLocalServerChildEnvironment } from "./local-server-child";
 import { MacHapticFeedback } from "./mac-haptic-feedback";
 import {
@@ -1605,6 +1606,19 @@ if (!hasSingleInstanceLock) {
         trace,
         appBehavior,
       } = built;
+
+      const localBotStatusConfig = takeLocalBotStatusConfig(process.env);
+      if (localBotStatusConfig) {
+        const localBotStatus = new LocalBotStatusServer({
+          config: localBotStatusConfig,
+          agents: service,
+          logger,
+        });
+        void localBotStatus
+          .start()
+          .catch((error) => logger.warn("Local bot status server failed to start:", toLogValue(error)));
+        teardown.push(0, "local bot status server", () => localBotStatus.stop());
+      }
 
       crashTrace = trace;
       setIpcCallObserver((call) => {
